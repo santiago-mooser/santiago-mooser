@@ -17,10 +17,25 @@ jobs:
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
+      # A single connection reset used to open an issue; only report links
+      # that are still broken a minute later.
       - name: Check external links
+        id: first
+        continue-on-error: true
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           # LinkedIn blocks automated checkers
+          args: --no-progress --exclude 'linkedin\.com' resume.json README.md
+          fail: true
+
+      - name: Wait before re-checking
+        if: steps.first.outcome == 'failure'
+        run: sleep 60
+
+      - name: Re-check external links
+        if: steps.first.outcome == 'failure'
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
           args: --no-progress --exclude 'linkedin\.com' resume.json README.md
           fail: true
 
