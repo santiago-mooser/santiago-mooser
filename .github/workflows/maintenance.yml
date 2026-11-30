@@ -24,8 +24,9 @@ jobs:
         continue-on-error: true
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          # LinkedIn blocks automated checkers
-          args: --no-progress --exclude 'linkedin\.com' resume.json README.md
+          # LinkedIn blocks automated checkers; 403/429 mean the server is up
+          # but refuses bots (including Cloudflare on santiago-mooser.com).
+          args: --no-progress --accept '100..=103,200..=299,403,429' --exclude 'linkedin\.com' resume.json README.md
           fail: true
 
       - name: Wait before re-checking
@@ -36,7 +37,7 @@ jobs:
         if: steps.first.outcome == 'failure'
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --no-progress --exclude 'linkedin\.com' resume.json README.md
+          args: --no-progress --accept '100..=103,200..=299,403,429' --exclude 'linkedin\.com' resume.json README.md
           fail: true
 
       - name: Open an issue if links are broken
